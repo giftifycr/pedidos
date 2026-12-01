@@ -160,6 +160,22 @@ select.in{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 .prow .t{flex:1;font-size:14.5px;font-weight:700;line-height:1.2}
 .prow .t small{display:block;color:var(--muted);font-weight:600}
 .prow button{font-size:13px}
+
+.totbtn{display:block;width:100%;text-align:left;background:linear-gradient(135deg,#3aa56a,#5eca8e);color:#fff;border-radius:var(--r);box-shadow:0 8px 22px rgba(40,150,90,.28);padding:16px 18px;margin:14px 0 8px}
+.totbtn .l{font-size:13px;font-weight:700;opacity:.95}
+.totbtn .v{font-size:26px;font-weight:800;margin-top:4px;letter-spacing:-.3px}
+.totbtn .s{font-size:12.5px;margin-top:3px;opacity:.95;font-weight:600}
+.filters{display:flex;gap:5px;margin:0 0 14px;background:#fff;border-radius:16px;padding:5px;box-shadow:var(--sh)}
+.filters button{flex:1;padding:11px 4px;border-radius:12px;font-weight:800;font-size:12.5px;color:#3b7fae}
+.filters button.on{background:linear-gradient(135deg,#6fc2f7,#9bd8fd);color:#fff}
+.profit{background:linear-gradient(135deg,#e9faf1,#f3fff8);border:1.5px solid #bde8ce}
+.profit .v{color:#1a8a52}
+.profit.neg .v{color:var(--bad)}
+.costrow{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.costrow:last-child{border-bottom:0}
+.costrow .t{flex:1;font-weight:700;font-size:14.5px;line-height:1.25}
+.costrow .t small{display:block;color:var(--muted);font-weight:600}
+.costrow input{width:108px;padding:10px 8px;border:1.5px solid var(--line);border-radius:12px;text-align:right;background:var(--c4)}
 </style>
 </head>
 <body>
@@ -182,6 +198,11 @@ select.in{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
     <div class="stat"><div class="l">Apartados ⏳</div><div class="v" id="sAp">0</div><div class="s" id="sApN">activos</div></div>
     <div class="stat"><div class="l">Saldo apartados</div><div class="v" id="sApDue">₡0</div><div class="s" id="sApDueN">por cobrar</div></div>
   </div>
+  <button type="button" class="totbtn" data-go="totals" id="totBtn">
+    <div class="l">Ventas totales</div>
+    <div class="v" id="sAll">₡0</div>
+    <div class="s" id="sAllN">Tocá para ver costos y ganancia</div>
+  </button>
   <h2>Apartados activos</h2>
   <div id="apAlert"></div>
   <div id="apList"></div>
@@ -276,6 +297,9 @@ select.in{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
   <div class="card" id="stockList"></div>
 </section>
 
+<!-- TOTALS -->
+<section class="view" id="v-totals"></section>
+
 <!-- SETTINGS -->
 <section class="view" id="v-set">
   <div class="card">
@@ -303,7 +327,7 @@ select.in{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
     <div class="kv"><span>Rastreo</span><b>correos.go.cr/rastreo</b></div>
   </div>
   <button class="btn bad full" id="wipeBtn">Borrar todos los pedidos</button>
-  <p class="hint" style="text-align:center;margin-top:14px">Giftify Pedidos v1.6</p>
+  <p class="hint" style="text-align:center;margin-top:14px">Giftify Pedidos v1.7</p>
 </section>
 </main>
 
@@ -321,7 +345,7 @@ select.in{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 
 <script>
 "use strict";
-const SEED_PRODUCTS = [{"n": "Cámara de impresión instantánea MEETRYE", "c": "Cámaras y fotografía", "v": "Rosado", "p": 32900, "q": 2}, {"n": "Cámara de impresión instantánea MEETRYE", "c": "Cámaras y fotografía", "v": "Azul", "p": 32900, "q": 1}, {"n": "Instax Mini 13", "c": "Cámaras y fotografía", "v": "Blanco", "p": 67900, "q": 1}, {"n": "Instax Mini 13", "c": "Cámaras y fotografía", "v": "Púrpura", "p": 67900, "q": 1}, {"n": "Película Fujifilm Instax Mini (20 fotos)", "c": "Cámaras y fotografía", "v": "", "p": 14900, "q": 2}, {"n": "CrunchLabs Slime Prank Lab", "c": "CrunchLabs", "v": "", "p": 24900, "q": 3}, {"n": "CrunchLabs Turbo Trick Planes", "c": "CrunchLabs", "v": "", "p": 24900, "q": 6}, {"n": "CrunchLabs Crunchinator", "c": "CrunchLabs", "v": "", "p": 49900, "q": 2}, {"n": "CrunchLabs Squirrel Dash", "c": "CrunchLabs", "v": "", "p": 34900, "q": 2}, {"n": "CrunchLabs Elephant Toothpaste", "c": "CrunchLabs", "v": "", "p": 34900, "q": 2}, {"n": "LEGO DOTS Bandeja Panda 41959", "c": "LEGO", "v": "", "p": 35500, "q": 2}, {"n": "LEGO Speed Champions Ferrari SF-24", "c": "LEGO", "v": "", "p": 21900, "q": 1}, {"n": "LEGO Nintendo Game Boy 72046", "c": "LEGO", "v": "", "p": 44900, "q": 1}, {"n": "LEGO Minecraft Casa del Cerdito Bebé 21268", "c": "LEGO", "v": "", "p": 16900, "q": 0}, {"n": "LEGO Pokémon Bulbasaur y Bidoof 72155", "c": "LEGO", "v": "", "p": 24900, "q": 1}, {"n": "LEGO Pokémon Buggy Squirtle 72156", "c": "LEGO", "v": "", "p": 39900, "q": 1}, {"n": "LEGO Pokémon Training House Pikachu 72164", "c": "LEGO", "v": "", "p": 69900, "q": 1}, {"n": "LEGO Disney Heihei 43272", "c": "LEGO", "v": "", "p": 34900, "q": 2}, {"n": "LEGO Marvel Calendario de Adviento 2026", "c": "LEGO", "v": "", "p": 39000, "q": 0}, {"n": "LEGO Star Wars Calendario de Adviento 2026", "c": "LEGO", "v": "", "p": 44900, "q": 0}, {"n": "LEGO Disney Princess Calendario de Adviento 2026", "c": "LEGO", "v": "", "p": 34900, "q": 2}, {"n": "LEGO Friends Calendario de Adviento 2026", "c": "LEGO", "v": "", "p": 29900, "q": 0}, {"n": "Caldero Mágico de Magic Mixies", "c": "Magic Mixies", "v": "Rosado", "p": 59500, "q": 2}, {"n": "Caldero Mágico de Magic Mixies", "c": "Magic Mixies", "v": "Azul", "p": 59500, "q": 2}, {"n": "Magic Mixies — Recarga de niebla y hechizos", "c": "Magic Mixies", "v": "", "p": 14990, "q": 3}, {"n": "Magic Jellykins Peluche Sorpresa", "c": "Magic Mixies", "v": "", "p": 13000, "q": 6}, {"n": "Magic Jellykins Pack de 2", "c": "Magic Mixies", "v": "", "p": 24900, "q": 2}, {"n": "Gabby's Dollhouse Casa Purrfect", "c": "Muñecas y casas de juego", "v": "", "p": 65000, "q": 1}, {"n": "Gabby's Dollhouse Crucero", "c": "Muñecas y casas de juego", "v": "", "p": 55990, "q": 1}, {"n": "Bluey Cabaña de Playa", "c": "Muñecas y casas de juego", "v": "", "p": 44990, "q": 2}, {"n": "Hatchimals Alive Mystery Hatch", "c": "Muñecas y casas de juego", "v": "Pufficorn (rosado)", "p": 52990, "q": 2}, {"n": "Hatchimals Alive Mystery Hatch", "c": "Muñecas y casas de juego", "v": "Draggle", "p": 52990, "q": 1}, {"n": "Barbie Spa Day", "c": "Muñecas y casas de juego", "v": "", "p": 27500, "q": 1}, {"n": "Fisher-Price Little People Castillo de Frozen", "c": "Muñecas y casas de juego", "v": "", "p": 24500, "q": 1}, {"n": "Hasbro Furby", "c": "Peluches e interactivos", "v": "Morado", "p": 44990, "q": null}, {"n": "Hasbro Furby", "c": "Peluches e interactivos", "v": "Coral", "p": 44990, "q": null}, {"n": "Pets Alive Mamá Capibara", "c": "Peluches e interactivos", "v": "", "p": 22990, "q": 6}, {"n": "Bitzee Hamster Ball", "c": "Peluches e interactivos", "v": "", "p": 34990, "q": 3}, {"n": "Star Wars The Child (Grogu) Animatrónico Hasbro", "c": "Peluches e interactivos", "v": "", "p": 59900, "q": 1}, {"n": "Slumberkins Hammerhead (peluche + libros)", "c": "Peluches e interactivos", "v": "", "p": 19900, "q": 1}, {"n": "Slumberkins Honey Bear (peluche + libros)", "c": "Peluches e interactivos", "v": "", "p": 19900, "q": 1}, {"n": "Rainbocorns Puppycorn Scented Surprise", "c": "Peluches e interactivos", "v": "", "p": 7900, "q": 4}, {"n": "Microscopio digital Ashfly 1000X (amarillo)", "c": "STEM y educación", "v": "", "p": 29900, "q": 2}, {"n": "Lápiz 3D SCRIB3D P1", "c": "STEM y educación", "v": "", "p": 34900, "q": 2}, {"n": "Snap Circuits Jr SC-100", "c": "STEM y educación", "v": "", "p": 35700, "q": 2}, {"n": "PlayShifu Orboot Earth", "c": "STEM y educación", "v": "", "p": 49990, "q": 2}, {"n": "JOVA SPARK MathBuddy (verde lima)", "c": "STEM y educación", "v": "", "p": 24900, "q": 1}, {"n": "alilo Math Games", "c": "STEM y educación", "v": "", "p": 24900, "q": 1}, {"n": "Osmo Little Genius Starter Kit para iPad", "c": "STEM y educación", "v": "", "p": 49900, "q": 1}, {"n": "Osmo Reading Adventure", "c": "STEM y educación", "v": "", "p": 38000, "q": 1}, {"n": "Clementoni Asteroides del Espacio – Kit de Lanzamiento", "c": "STEM y educación", "v": "", "p": 18990, "q": 1}, {"n": "Hasbro Crossfire", "c": "Juegos y actividades", "v": "", "p": 32900, "q": 3}, {"n": "Rainbow Loom Mega Combo Set", "c": "Juegos y actividades", "v": "", "p": 29900, "q": 3}, {"n": "Skillmatics Aqua Puffs", "c": "Juegos y actividades", "v": "", "p": 22900, "q": 2}, {"n": "Flipslide", "c": "Juegos y actividades", "v": "", "p": 18900, "q": 4}, {"n": "ZipString Aracna", "c": "Juegos y actividades", "v": "", "p": 26800, "q": 3}, {"n": "TOSY Flying Disc RGB", "c": "Juegos y actividades", "v": "", "p": 29900, "q": 3}, {"n": "GUI GUI Mega Slime Haul", "c": "Juegos y actividades", "v": "", "p": 32900, "q": 3}, {"n": "STARBOX Nook Nooks", "c": "Juegos y actividades", "v": "", "p": 12990, "q": 6}, {"n": "Otamatone Melody", "c": "Juegos y actividades", "v": "", "p": 22900, "q": 4}, {"n": "MrBeast Lab Mega NecroClaw", "c": "Figuras y accesorios", "v": "", "p": 29900, "q": 2}, {"n": "MrBeast Lab Mega Panthar", "c": "Figuras y accesorios", "v": "", "p": 29900, "q": 3}, {"n": "Joyero Musical de Bailarina (Giggle & Honey)", "c": "Figuras y accesorios", "v": "", "p": 19500, "q": 3}, {"n": "ORSEN Diadema LED de Adivinanzas", "c": "Figuras y accesorios", "v": "", "p": 32900, "q": 2}, {"n": "L.O.L. Surprise Reloj Inteligente", "c": "Figuras y accesorios", "v": "Rosado", "p": 25000, "q": 1}, {"n": "Espada de luz LED expandable con sonido", "c": "Figuras y accesorios", "v": "", "p": 10000, "q": 3}, {"n": "Lonchera Bentgo Kids azul", "c": "Loncheras", "v": "", "p": 12900, "q": 1}, {"n": "Lonchera Bentgo Kids Prints Sirenas", "c": "Loncheras", "v": "", "p": 16900, "q": 1}, {"n": "Lonchera Bentgo Kids amarilla (Citrus Yellow)", "c": "Loncheras", "v": "", "p": 12900, "q": 1}, {"n": "Lonchera Bentgo Kids Prints Carrusel de Unicornios", "c": "Loncheras", "v": "", "p": 16900, "q": 1}, {"n": "Lonchera Bentgo Kids verde", "c": "Loncheras", "v": "", "p": 12900, "q": 1}, {"n": "Bento Box turquesa 4 compartimentos", "c": "Loncheras", "v": "", "p": 12900, "q": 1}, {"n": "OmieBox lonchera térmica Purple Plum", "c": "Loncheras", "v": "", "p": 39900, "q": 1}, {"n": "Diana magnética Giggle N Go Monstruo", "c": "Juegos y actividades", "v": "", "p": 18500, "q": 1}, {"n": "Dino Soap Lab: kit para hacer jabones de dinosaurio", "c": "STEM y educación", "v": "", "p": 17000, "q": 1}, {"n": "LEGO Construye y Pega: Espacio (libro + piezas)", "c": "LEGO", "v": "", "p": 18900, "q": 1}, {"n": "LEGO Harry Potter: Potter vs. Malfoy (libro + minifiguras)", "c": "LEGO", "v": "", "p": 17900, "q": 1}, {"n": "LEGO 40642 Adornos de pan de jengibre", "c": "LEGO", "v": "", "p": 19900, "q": 1}, {"n": "LEGO Friends: Fiesta de Cumpleaños del Gato", "c": "LEGO", "v": "", "p": 22000, "q": 1}, {"n": "LEGO Friends: Aventura en Barco Ajolote", "c": "LEGO", "v": "", "p": 12800, "q": 1}, {"n": "Dr. Seuss: ¡Feliz cumpleaños! (tapa dura, español)", "c": "Libros", "v": "", "p": 10900, "q": 1}, {"n": "My First Piano Book", "c": "Libros", "v": "", "p": 15000, "q": 4}, {"n": "Clementoni Maker's Lab: Animales en Movimiento", "c": "STEM y educación", "v": "", "p": 22000, "q": 1}, {"n": "Air Hockey de mesa con ventilador (madera)", "c": "Juegos y actividades", "v": "", "p": 24000, "q": 1}, {"n": "Rana de arrastre Melissa & Doug", "c": "Juegos y actividades", "v": "", "p": 16900, "q": 1}, {"n": "Slinky original de metal", "c": "Juegos y actividades", "v": "", "p": 4900, "q": 1}, {"n": "Cardinal Classics Bingo Loto (tómbola de metal)", "c": "Juegos y actividades", "v": "", "p": 12500, "q": 1}, {"n": "Dowsabel kit de pulseras (5.000 cuentas)", "c": "Juegos y actividades", "v": "", "p": 11500, "q": 2}, {"n": "Sup Game Box 400 en 1", "c": "Juegos y actividades", "v": "", "p": 20000, "q": 1}, {"n": "Juego Pop", "c": "Juegos y actividades", "v": "", "p": 9900, "q": 1}, {"n": "Refresh Sports Boomerang de espuma", "c": "Juegos y actividades", "v": "", "p": 14900, "q": 1}, {"n": "Hasbro Guess Who? Plus (personas y mascotas)", "c": "Juegos y actividades", "v": "", "p": 14900, "q": 1}, {"n": "Hedbanz 2.ª edición (Spin Master)", "c": "Juegos y actividades", "v": "", "p": 14900, "q": 1}, {"n": "Tronex 50+ Circuit Lab: laboratorio de circuitos", "c": "STEM y educación", "v": "", "p": 24900, "q": 1}, {"n": "BeAndge STEM Kits: 5 robots para armar", "c": "STEM y educación", "v": "", "p": 18000, "q": 1}, {"n": "UNGLINGA kit de ciencia 50+ experimentos", "c": "STEM y educación", "v": "", "p": 20000, "q": 1}, {"n": "Eastcolight Tele-Science telescopio 40 mm", "c": "STEM y educación", "v": "", "p": 22900, "q": 1}, {"n": "Mega Cyborg Hand: mano robótica hidráulica STEM", "c": "STEM y educación", "v": "", "p": 35000, "q": 2}, {"n": "Squishy de mantequilla gigante", "c": "Juegos y actividades", "v": "", "p": 9900, "q": 2}, {"n": "Cámara digital para niños X2", "c": "Cámaras y fotografía", "v": "Rosada", "p": 19900, "q": 4}, {"n": "Bolso unicornio rosado con maquillaje para niñas", "c": "Juegos y actividades", "v": "", "p": 25000, "q": 1}, {"n": "Carson MicroBrite Plus MM-300", "c": "STEM y educación", "v": "", "p": 12500, "q": 1}, {"n": "TOSY Magnet Pyramid Stone A002", "c": "STEM y educación", "v": "", "p": 24900, "q": 1}, {"n": "Llavero fidget de 9 teclas con luz LED", "c": "Juegos y actividades", "v": "", "p": 6900, "q": 8}, {"n": "Llavero fidget de 4 teclas con luz LED", "c": "Juegos y actividades", "v": "", "p": 4400, "q": 4}];
+const SEED_PRODUCTS = [{"n": "Cámara de impresión instantánea MEETRYE", "c": "Cámaras y fotografía", "v": "Rosado", "p": 32900, "q": 2}, {"n": "Cámara de impresión instantánea MEETRYE", "c": "Cámaras y fotografía", "v": "Azul", "p": 32900, "q": 1}, {"n": "Instax Mini 13", "c": "Cámaras y fotografía", "v": "Blanco", "p": 67900, "q": 1}, {"n": "Instax Mini 13", "c": "Cámaras y fotografía", "v": "Púrpura", "p": 67900, "q": 1}, {"n": "Película Fujifilm Instax Mini (20 fotos)", "c": "Cámaras y fotografía", "v": "", "p": 14900, "q": 2}, {"n": "CrunchLabs Slime Prank Lab", "c": "CrunchLabs", "v": "", "p": 24900, "q": 3}, {"n": "CrunchLabs Turbo Trick Planes", "c": "CrunchLabs", "v": "", "p": 24900, "q": 6}, {"n": "CrunchLabs Crunchinator", "c": "CrunchLabs", "v": "", "p": 49900, "q": 2}, {"n": "CrunchLabs Squirrel Dash", "c": "CrunchLabs", "v": "", "p": 34900, "q": 2}, {"n": "CrunchLabs Elephant Toothpaste", "c": "CrunchLabs", "v": "", "p": 34900, "q": 2, "cost": 17940}, {"n": "LEGO DOTS Bandeja Panda 41959", "c": "LEGO", "v": "", "p": 35500, "q": 2}, {"n": "LEGO Speed Champions Ferrari SF-24", "c": "LEGO", "v": "", "p": 21900, "q": 1}, {"n": "LEGO Nintendo Game Boy 72046", "c": "LEGO", "v": "", "p": 44900, "q": 1}, {"n": "LEGO Minecraft Casa del Cerdito Bebé 21268", "c": "LEGO", "v": "", "p": 16900, "q": 0}, {"n": "LEGO Pokémon Bulbasaur y Bidoof 72155", "c": "LEGO", "v": "", "p": 24900, "q": 1, "cost": 12420}, {"n": "LEGO Pokémon Buggy Squirtle 72156", "c": "LEGO", "v": "", "p": 39900, "q": 1, "cost": 20240}, {"n": "LEGO Pokémon Training House Pikachu 72164", "c": "LEGO", "v": "", "p": 69900, "q": 1, "cost": 38640}, {"n": "LEGO Disney Heihei 43272", "c": "LEGO", "v": "", "p": 34900, "q": 2}, {"n": "LEGO Marvel Calendario de Adviento 2026", "c": "LEGO", "v": "", "p": 39000, "q": 0}, {"n": "LEGO Star Wars Calendario de Adviento 2026", "c": "LEGO", "v": "", "p": 44900, "q": 0}, {"n": "LEGO Disney Princess Calendario de Adviento 2026", "c": "LEGO", "v": "", "p": 34900, "q": 2, "cost": 23460}, {"n": "LEGO Friends Calendario de Adviento 2026", "c": "LEGO", "v": "", "p": 29900, "q": 0, "cost": 14720}, {"n": "Caldero Mágico de Magic Mixies", "c": "Magic Mixies", "v": "Rosado", "p": 59500, "q": 2, "cost": 37260}, {"n": "Caldero Mágico de Magic Mixies", "c": "Magic Mixies", "v": "Azul", "p": 59500, "q": 2, "cost": 37260}, {"n": "Magic Mixies — Recarga de niebla y hechizos", "c": "Magic Mixies", "v": "", "p": 14990, "q": 3, "cost": 8280}, {"n": "Magic Jellykins Peluche Sorpresa", "c": "Magic Mixies", "v": "", "p": 13000, "q": 6}, {"n": "Magic Jellykins Pack de 2", "c": "Magic Mixies", "v": "", "p": 24900, "q": 2}, {"n": "Gabby's Dollhouse Casa Purrfect", "c": "Muñecas y casas de juego", "v": "", "p": 65000, "q": 1}, {"n": "Gabby's Dollhouse Crucero", "c": "Muñecas y casas de juego", "v": "", "p": 55990, "q": 1, "cost": 26680}, {"n": "Bluey Cabaña de Playa", "c": "Muñecas y casas de juego", "v": "", "p": 44990, "q": 2, "cost": 26680}, {"n": "Hatchimals Alive Mystery Hatch", "c": "Muñecas y casas de juego", "v": "Pufficorn (rosado)", "p": 52990, "q": 2}, {"n": "Hatchimals Alive Mystery Hatch", "c": "Muñecas y casas de juego", "v": "Draggle", "p": 52990, "q": 1}, {"n": "Barbie Spa Day", "c": "Muñecas y casas de juego", "v": "", "p": 27500, "q": 1}, {"n": "Fisher-Price Little People Castillo de Frozen", "c": "Muñecas y casas de juego", "v": "", "p": 24500, "q": 1, "cost": 11500}, {"n": "Hasbro Furby", "c": "Peluches e interactivos", "v": "Morado", "p": 44990, "q": null}, {"n": "Hasbro Furby", "c": "Peluches e interactivos", "v": "Coral", "p": 44990, "q": null}, {"n": "Pets Alive Mamá Capibara", "c": "Peluches e interactivos", "v": "", "p": 22990, "q": 6, "cost": 10000}, {"n": "Bitzee Hamster Ball", "c": "Peluches e interactivos", "v": "", "p": 34990, "q": 3}, {"n": "Star Wars The Child (Grogu) Animatrónico Hasbro", "c": "Peluches e interactivos", "v": "", "p": 59900, "q": 1}, {"n": "Slumberkins Hammerhead (peluche + libros)", "c": "Peluches e interactivos", "v": "", "p": 19900, "q": 1}, {"n": "Slumberkins Honey Bear (peluche + libros)", "c": "Peluches e interactivos", "v": "", "p": 19900, "q": 1}, {"n": "Rainbocorns Puppycorn Scented Surprise", "c": "Peluches e interactivos", "v": "", "p": 7900, "q": 4}, {"n": "Microscopio digital Ashfly 1000X (amarillo)", "c": "STEM y educación", "v": "", "p": 29900, "q": 2}, {"n": "Lápiz 3D SCRIB3D P1", "c": "STEM y educación", "v": "", "p": 36900, "q": 2}, {"n": "Snap Circuits Jr SC-100", "c": "STEM y educación", "v": "", "p": 35700, "q": 2}, {"n": "PlayShifu Orboot Earth", "c": "STEM y educación", "v": "", "p": 49990, "q": 2, "cost": 31280}, {"n": "JOVA SPARK MathBuddy (verde lima)", "c": "STEM y educación", "v": "", "p": 24900, "q": 1}, {"n": "alilo Math Games", "c": "STEM y educación", "v": "", "p": 24900, "q": 1, "cost": 11960}, {"n": "Osmo Little Genius Starter Kit para iPad", "c": "STEM y educación", "v": "", "p": 49900, "q": 1}, {"n": "Osmo Reading Adventure", "c": "STEM y educación", "v": "", "p": 38000, "q": 1}, {"n": "Clementoni Asteroides del Espacio – Kit de Lanzamiento", "c": "STEM y educación", "v": "", "p": 18990, "q": 1}, {"n": "Hasbro Crossfire", "c": "Juegos y actividades", "v": "", "p": 32900, "q": 3}, {"n": "Rainbow Loom Mega Combo Set", "c": "Juegos y actividades", "v": "", "p": 29900, "q": 3}, {"n": "Skillmatics Aqua Puffs", "c": "Juegos y actividades", "v": "", "p": 22900, "q": 2}, {"n": "Flipslide", "c": "Juegos y actividades", "v": "", "p": 18900, "q": 4}, {"n": "ZipString Aracna", "c": "Juegos y actividades", "v": "", "p": 26800, "q": 3}, {"n": "TOSY Flying Disc RGB", "c": "Juegos y actividades", "v": "", "p": 29900, "q": 3}, {"n": "GUI GUI Mega Slime Haul", "c": "Juegos y actividades", "v": "", "p": 32900, "q": 3, "cost": 15640}, {"n": "STARBOX Nook Nooks", "c": "Juegos y actividades", "v": "", "p": 12990, "q": 6}, {"n": "Otamatone Melody", "c": "Juegos y actividades", "v": "", "p": 22900, "q": 4}, {"n": "MrBeast Lab Mega NecroClaw", "c": "Figuras y accesorios", "v": "", "p": 29900, "q": 2}, {"n": "MrBeast Lab Mega Panthar", "c": "Figuras y accesorios", "v": "", "p": 29900, "q": 3}, {"n": "Joyero Musical de Bailarina (Giggle & Honey)", "c": "Figuras y accesorios", "v": "", "p": 19500, "q": 3}, {"n": "ORSEN Diadema LED de Adivinanzas", "c": "Figuras y accesorios", "v": "", "p": 32900, "q": 2, "cost": 15640}, {"n": "L.O.L. Surprise Reloj Inteligente", "c": "Figuras y accesorios", "v": "Rosado", "p": 25000, "q": 1, "cost": 14720}, {"n": "Espada de luz LED expandable con sonido", "c": "Figuras y accesorios", "v": "", "p": 10000, "q": 3}, {"n": "Lonchera Bentgo Kids azul", "c": "Loncheras", "v": "", "p": 12900, "q": 1}, {"n": "Lonchera Bentgo Kids Prints Sirenas", "c": "Loncheras", "v": "", "p": 16900, "q": 1}, {"n": "Lonchera Bentgo Kids amarilla (Citrus Yellow)", "c": "Loncheras", "v": "", "p": 12900, "q": 1}, {"n": "Lonchera Bentgo Kids Prints Carrusel de Unicornios", "c": "Loncheras", "v": "", "p": 16900, "q": 1}, {"n": "Lonchera Bentgo Kids verde", "c": "Loncheras", "v": "", "p": 12900, "q": 1}, {"n": "Bento Box turquesa 4 compartimentos", "c": "Loncheras", "v": "", "p": 12900, "q": 1}, {"n": "OmieBox lonchera térmica Purple Plum", "c": "Loncheras", "v": "", "p": 39900, "q": 1}, {"n": "Diana magnética Giggle N Go Monstruo", "c": "Juegos y actividades", "v": "", "p": 18500, "q": 1}, {"n": "Dino Soap Lab: kit para hacer jabones de dinosaurio", "c": "STEM y educación", "v": "", "p": 17000, "q": 1}, {"n": "LEGO Construye y Pega: Espacio (libro + piezas)", "c": "LEGO", "v": "", "p": 18900, "q": 1}, {"n": "LEGO Harry Potter: Potter vs. Malfoy (libro + minifiguras)", "c": "LEGO", "v": "", "p": 17900, "q": 1}, {"n": "LEGO 40642 Adornos de pan de jengibre", "c": "LEGO", "v": "", "p": 19900, "q": 1}, {"n": "LEGO Friends: Fiesta de Cumpleaños del Gato", "c": "LEGO", "v": "", "p": 22000, "q": 1}, {"n": "LEGO Friends: Aventura en Barco Ajolote", "c": "LEGO", "v": "", "p": 12800, "q": 1}, {"n": "Dr. Seuss: ¡Feliz cumpleaños! (tapa dura, español)", "c": "Libros", "v": "", "p": 10900, "q": 1}, {"n": "My First Piano Book", "c": "Libros", "v": "", "p": 15000, "q": 4}, {"n": "Clementoni Maker's Lab: Animales en Movimiento", "c": "STEM y educación", "v": "", "p": 22000, "q": 1}, {"n": "Air Hockey de mesa con ventilador (madera)", "c": "Juegos y actividades", "v": "", "p": 24000, "q": 1}, {"n": "Rana de arrastre Melissa & Doug", "c": "Juegos y actividades", "v": "", "p": 16900, "q": 1}, {"n": "Slinky original de metal", "c": "Juegos y actividades", "v": "", "p": 4900, "q": 1}, {"n": "Cardinal Classics Bingo Loto (tómbola de metal)", "c": "Juegos y actividades", "v": "", "p": 12500, "q": 1}, {"n": "Dowsabel kit de pulseras (5.000 cuentas)", "c": "Juegos y actividades", "v": "", "p": 11500, "q": 2}, {"n": "Sup Game Box 400 en 1", "c": "Juegos y actividades", "v": "", "p": 20000, "q": 1}, {"n": "Juego Pop", "c": "Juegos y actividades", "v": "", "p": 9900, "q": 1}, {"n": "Refresh Sports Boomerang de espuma", "c": "Juegos y actividades", "v": "", "p": 14900, "q": 1}, {"n": "Hasbro Guess Who? Plus (personas y mascotas)", "c": "Juegos y actividades", "v": "", "p": 14900, "q": 1}, {"n": "Hedbanz 2.ª edición (Spin Master)", "c": "Juegos y actividades", "v": "", "p": 14900, "q": 1}, {"n": "Tronex 50+ Circuit Lab: laboratorio de circuitos", "c": "STEM y educación", "v": "", "p": 24900, "q": 1}, {"n": "BeAndge STEM Kits: 5 robots para armar", "c": "STEM y educación", "v": "", "p": 18000, "q": 1}, {"n": "UNGLINGA kit de ciencia 50+ experimentos", "c": "STEM y educación", "v": "", "p": 20000, "q": 1}, {"n": "Eastcolight Tele-Science telescopio 40 mm", "c": "STEM y educación", "v": "", "p": 22900, "q": 1}, {"n": "Mega Cyborg Hand: mano robótica hidráulica STEM", "c": "STEM y educación", "v": "", "p": 35000, "q": 2}, {"n": "Squishy de mantequilla gigante", "c": "Juegos y actividades", "v": "", "p": 9900, "q": 2}, {"n": "Cámara digital para niños X2", "c": "Cámaras y fotografía", "v": "Rosada", "p": 19900, "q": 4}, {"n": "Bolso unicornio rosado con maquillaje para niñas", "c": "Juegos y actividades", "v": "", "p": 25000, "q": 1}, {"n": "Carson MicroBrite Plus MM-300", "c": "STEM y educación", "v": "", "p": 12500, "q": 1}, {"n": "TOSY Magnet Pyramid Stone A002", "c": "STEM y educación", "v": "", "p": 24900, "q": 1}, {"n": "Llavero fidget de 9 teclas con luz LED", "c": "Juegos y actividades", "v": "", "p": 6900, "q": 8}, {"n": "Llavero fidget de 4 teclas con luz LED", "c": "Juegos y actividades", "v": "", "p": 4400, "q": 4}, {"n": "Elf on the Shelf Insta-Moment Pop-Ups (Serie 2)", "c": "Figuras y accesorios", "v": "", "p": 14500, "q": 4}];
 const SHOP = {sinpe:"6244-7946", banco:"BAC", titular:"Peekaboo SRL", cuenta:"958178618", iban:"CR89010200009581786184", name:"Giftify", ig:"@giftify.cr", ship:3000, freeFrom:50000, track:"https://correos.go.cr/rastreo/"};
 const STATES = ["Nuevo","Pagado","Empacado","Enviado","Entregado"];
 const ST = {
@@ -339,7 +363,7 @@ function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return tru
 let orders = load(K.orders, []);
 let products = load(K.prods, null);
 let meta = load(K.meta, {seq:0, lastBackup:null});
-function seedItem(p,id){ return {id, n:p.n, v:p.v||"", c:p.c||"", p:+p.p||0, q:(p.q==null?null:+p.q)}; }
+function seedItem(p,id){ const it={id, n:p.n, v:p.v||"", c:p.c||"", p:+p.p||0, q:(p.q==null?null:+p.q)}; if(p.cost!=null && p.cost!=="" && isFinite(+p.cost)) it.cost=+p.cost; return it; }
 function prodKey(p){ return (p.n||"").trim().toLowerCase()+"\t"+(p.v||"").trim().toLowerCase(); }
 if(!Array.isArray(products)){ products = SEED_PRODUCTS.map((p,i)=>seedItem(p,"p"+(i+1))); save(K.prods, products); }
 else {
@@ -382,6 +406,12 @@ else {
     meta.syncPriceAsteroides2911=true;
     save(K.meta, meta);
   }
+  if(!meta.syncPriceLapiz3d3011){
+    const local=products.find(x=>prodKey(x)===prodKey({n:"Lápiz 3D SCRIB3D P1", v:""}));
+    if(local && local.p!==36900){ local.p=36900; priced++; }
+    meta.syncPriceLapiz3d3011=true;
+    save(K.meta, meta);
+  }
   if(!meta.syncAddLlavero4Teclas2911){
     const seed={n:"Llavero fidget de 4 teclas con luz LED",c:"Juegos y actividades",v:"",p:4400,q:4};
     if(!products.some(x=>prodKey(x)===prodKey(seed))){
@@ -393,7 +423,28 @@ else {
     meta.syncAddLlavero4Teclas2911=true;
     save(K.meta, meta);
   }
-  if(added || marked || priced) save(K.prods, products);
+  let costed=0;
+  if(!meta.syncSeedCosts0112){
+    SEED_PRODUCTS.forEach(p=>{
+      if(p.cost==null || p.cost==="") return;
+      const local=products.find(x=>prodKey(x)===prodKey(p));
+      if(local && (local.cost==null || local.cost==="")){ local.cost=+p.cost; costed++; }
+    });
+    meta.syncSeedCosts0112=true;
+    save(K.meta, meta);
+  }
+  if(!meta.syncAddElfPopUps0112){
+    const seed={n:"Elf on the Shelf Insta-Moment Pop-Ups (Serie 2)",c:"Figuras y accesorios",v:"",p:14500,q:4};
+    if(!products.some(x=>prodKey(x)===prodKey(seed))){
+      const item=seedItem(seed,"p"+(++maxId));
+      let idx=-1; for(let i=0;i<products.length;i++) if(products[i].c===item.c) idx=i;
+      if(idx>=0) products.splice(idx+1,0,item); else products.push(item);
+      have.add(prodKey(item)); added++;
+    }
+    meta.syncAddElfPopUps0112=true;
+    save(K.meta, meta);
+  }
+  if(added || marked || priced || costed) save(K.prods, products);
 }
 function persistOrders(){ return save(K.orders, orders); }
 if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
@@ -564,7 +615,7 @@ const WA_SVG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><pat
 
 /* ---------- navigation ---------- */
 let view = "home", editing = null, detailId = null, filter = "Activos", stack = [];
-const TITLES = {home:["Giftify","Control de pedidos"], list:["Pedidos",""], form:["Nuevo pedido",""], detail:["Pedido",""], stock:["Vendidos","Unidades por producto"], set:["Ajustes","Respaldo y productos"]};
+const TITLES = {home:["Giftify","Control de pedidos"], list:["Pedidos",""], form:["Nuevo pedido",""], detail:["Pedido",""], stock:["Vendidos","Unidades por producto"], set:["Ajustes","Respaldo y productos"], totals:["Ventas totales","Productos, costos y ganancia"]};
 function go(v, opts={}){
   if(v==="new"){ openForm(null); return; }
   if(!opts.noPush && view!==v) stack.push(view);
@@ -572,7 +623,7 @@ function go(v, opts={}){
   view = v;
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on", e.id==="v-"+v));
   document.querySelectorAll(".nav button[data-go]").forEach(b=>b.classList.toggle("on", b.dataset.go===v));
-  const sub = ["form","detail"].includes(v);
+  const sub = ["form","detail","totals"].includes(v);
   $("#hdr").classList.toggle("sub", sub);
   let [t,s] = TITLES[v];
   if(v==="form" && editing) t = "Editar pedido #"+editing.num;
@@ -592,6 +643,7 @@ function render(){
   if(view==="detail") renderDetail();
   if(view==="stock") renderStock();
   if(view==="set") renderSet();
+  if(view==="totals") renderTotalsView();
 }
 
 /* ---------- home ---------- */
@@ -602,6 +654,7 @@ function renderHome(){
   const sum = a => a.reduce((x,o)=>x+calc(o).total,0);
   $("#sToday").textContent = money(sum(td)); $("#sTodayN").textContent = td.length+(td.length===1?" pedido":" pedidos");
   $("#sMonth").textContent = money(sum(mo)); $("#sMonthN").textContent = mo.length+(mo.length===1?" pedido":" pedidos");
+  { const all=salesStats(sold); $("#sAll").textContent=money(all.prodRev); $("#sAllN").textContent=all.orders+(all.orders===1?" pedido":" pedidos")+" · tocá para ver costos y ganancia"; }
   const due = orders.filter(o=>o.estado==="Nuevo");
   $("#sDue").textContent = money(sum(due)); $("#sDueN").textContent = due.length+(due.length===1?" pedido nuevo":" pedidos nuevos");
   const pend = orders.filter(o=>o.estado==="Pagado"||o.estado==="Empacado").sort((a,b)=>(a.fecha||"").localeCompare(b.fecha||""));
@@ -995,11 +1048,114 @@ function renderStock(){
 }
 $("#sq").addEventListener("input", renderStock);
 
+
+/* ---------- ventas totales ---------- */
+let totalsFilter = "todo";
+function knownCost(v){ return v!=null && v!=="" && isFinite(+v); }
+function itemCostOf(it){
+  const p = (it && it.pid && products.find(x=>x.id===it.pid)) || (it && products.find(x=>prodKey(x)===prodKey(it)));
+  return (p && knownCost(p.cost)) ? +p.cost : null;
+}
+function weekBounds(d){
+  const x=new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const day=x.getDay();
+  x.setDate(x.getDate()-(day===0?6:day-1));
+  const a=x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate());
+  x.setDate(x.getDate()+6);
+  const b=x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate());
+  return [a,b];
+}
+function inTotalsFilter(o, f){
+  const fecha=o.fecha||"";
+  if(f==="hoy") return fecha===todayStr();
+  if(f==="semana"){ const [a,b]=weekBounds(new Date()); return fecha>=a && fecha<=b; }
+  if(f==="mes") return fecha.slice(0,7)===todayStr().slice(0,7);
+  return true;
+}
+function salesStats(list){
+  let n=0, prodRev=0, shipCharged=0, disc=0, costTotal=0, revWithCost=0, unitsWithCost=0, unitsNoCost=0;
+  list.forEach(o=>{
+    const c=calc(o);
+    n++;
+    prodRev += Math.max(0, c.sub-c.disc);
+    shipCharged += +c.ship||0;
+    disc += +c.disc||0;
+    const sub=c.sub;
+    (o.items||[]).forEach(it=>{
+      const q=+it.q||0;
+      const line=(+it.p||0)*q;
+      const lineAfter=Math.max(0, line - (sub>0 ? c.disc*(line/sub) : 0));
+      const cost=itemCostOf(it);
+      if(cost==null){ unitsNoCost+=q; }
+      else { unitsWithCost+=q; revWithCost+=lineAfter; costTotal+=cost*q; }
+    });
+  });
+  const profit=revWithCost-costTotal;
+  const margin=revWithCost>0 ? (profit/revWithCost)*100 : null;
+  return {orders:n, prodRev, shipCharged, charged:prodRev+shipCharged, disc, costTotal, revWithCost, unitsWithCost, unitsNoCost, profit, margin};
+}
+function pct(n){ if(n==null || !isFinite(n)) return "—"; return String(Math.round(n*10)/10).replace(".",",")+"%"; }
+function renderTotalsView(){
+  const sold=orders.filter(o=>SOLD_STATES.includes(o.estado) && inTotalsFilter(o, totalsFilter));
+  const st=salesStats(sold);
+  const filters=[["hoy","Hoy"],["semana","Esta semana"],["mes","Este mes"],["todo","Todo"]];
+  let range="";
+  if(totalsFilter==="hoy") range=fmtDate(todayStr());
+  else if(totalsFilter==="semana"){ const [a,b]=weekBounds(new Date()); range=fmtDate(a)+" – "+fmtDate(b); }
+  else if(totalsFilter==="mes"){ const M=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"]; const t=todayStr(); range=M[+t.slice(5,7)-1]+" "+t.slice(0,4); }
+  else range="Todos los pedidos vendidos";
+  const miss=products.filter(p=>!knownCost(p.cost)).slice().sort((a,b)=>(a.n||"").localeCompare(b.n||"","es"));
+  $("#v-totals").innerHTML = `
+    <div class="filters" id="totFilt">${filters.map(([k,l])=>`<button type="button" data-tf="${k}" class="${totalsFilter===k?"on":""}">${l}</button>`).join("")}</div>
+    <div class="hint" style="margin:-6px 4px 12px">${esc(range)} · Solo se cuentan pedidos pagados, empacados, enviados o entregados. No incluye nuevos, apartados ni cancelados.</div>
+    <div class="card">
+      <div class="l" style="font-size:13px;color:var(--muted);font-weight:700">Ventas de productos (sin envío)</div>
+      <div class="v" id="tvProd" style="font-size:28px;font-weight:800;margin-top:4px;letter-spacing:-.3px">${money(st.prodRev)}</div>
+      <div class="s" style="font-size:13px;color:var(--muted);margin-top:4px">${st.orders} ${st.orders===1?"pedido":"pedidos"}${st.disc? " · descuentos "+money(st.disc):""}</div>
+    </div>
+    <div class="card">
+      <div class="kv" style="padding-top:0"><span>Envío cobrado a clientas</span><b id="tvShip">${money(st.shipCharged)}</b></div>
+      <div class="hint">El envío se muestra aparte y no se cuenta como venta de producto ni como ganancia, porque no registramos lo que pagás a Correos o Uber.</div>
+      <div class="kv"><span>Total cobrado (productos + envío)</span><b id="tvCharged">${money(st.charged)}</b></div>
+    </div>
+    <div class="card profit ${st.profit<0?"neg":""}">
+      <div class="l" style="font-size:13px;color:var(--muted);font-weight:700">Ganancia</div>
+      <div class="v" id="tvProfit" style="font-size:28px;font-weight:800;margin-top:4px;letter-spacing:-.3px">${money(st.profit)}</div>
+      <div class="kv"><span>Costo de productos</span><b id="tvCost">${money(st.costTotal)}</b></div>
+      <div class="kv"><span>Ventas con costo conocido</span><b id="tvRevCost">${money(st.revWithCost)}</b></div>
+      <div class="kv"><span>Margen (sobre ventas con costo)</span><b id="tvMargin">${pct(st.margin)}</b></div>
+      <div class="hint">La ganancia solo incluye unidades con un costo apuntado. El envío no entra en este cálculo.</div>
+    </div>
+    ${st.unitsNoCost?`<div class="banner" id="tvNoCost">⚠️ ${st.unitsNoCost} ${st.unitsNoCost===1?"venta sin costo (no incluida en la ganancia)":"ventas sin costo (no incluidas en la ganancia)"}</div>`:`<div class="hint" style="margin:0 4px 14px">${st.orders? "Todas las unidades vendidas en este período tienen costo." : "No hay ventas en este período."}</div>`}
+    ${sold.length?"":`<div class="card empty"><div class="e">📊</div>No hay ventas ${totalsFilter==="todo"?"registradas todavía":"en este período"}</div>`}
+    <div class="card">
+      <b style="font-size:17px">Productos sin costo (${miss.length})</b>
+      <div class="hint">Escribí lo que te sale cada unidad. Se guarda en este celular y entra en el próximo respaldo. Si no lo sabés, dejalo vacío: no inventamos costos.</div>
+      <div id="missCosts">${miss.length? miss.map(p=>`<div class="costrow" data-cid="${esc(p.id)}"><div class="t">${esc(p.n)}${p.v?`<small>${esc(p.v)}</small>`:""}<small>Venta ${money(p.p)}</small></div><input inputmode="numeric" placeholder="₡ costo" aria-label="Costo de ${esc(p.n)}" value=""><button class="btn sm pri" data-csave="${esc(p.id)}">Guardar</button></div>`).join("") : `<div class="hint">Todos los productos de la lista ya tienen costo. 🎉</div>`}</div>
+    </div>`;
+}
+document.addEventListener("click", e=>{
+  const f=e.target.closest("[data-tf]");
+  if(f){ totalsFilter=f.dataset.tf; if(view==="totals") renderTotalsView(); }
+  const s=e.target.closest("[data-csave]");
+  if(!s) return;
+  const p=products.find(x=>x.id===s.dataset.csave); if(!p) return;
+  const inp=s.parentElement.querySelector("input");
+  const raw=(inp&&inp.value||"").trim();
+  if(raw===""){ p.cost=null; }
+  else { const n=num(raw); if(!n && raw.replace(/[^\d]/g,"")!=="0"){ toast("Escribí el costo en colones"); return; } p.cost=n; }
+  save(K.prods, products);
+  toast(p.cost==null?"Costo borrado":"✅ Costo guardado: "+money(p.cost));
+  renderTotalsView();
+});
+
 /* ---------- settings ---------- */
 function renderSet(){
   $("#lastBk").innerHTML = meta.lastBackup ? "Último respaldo: <b>"+fmtTs(meta.lastBackup)+"</b>" : "<b>Todavía no has hecho ningún respaldo.</b>";
   const q = $("#pq").value.trim().toLowerCase();
-  $("#prodAdmin").innerHTML = products.filter(p=>!q || (p.n+" "+p.v).toLowerCase().includes(q)).map(p=>`<div class="prow"><div class="t">${esc(p.n)}<small>${esc(p.v||"")}${p.v?" · ":""}${money(p.p)} · stock ${p.q==null?"?":p.q}</small></div><button class="btn sm" data-pedit="${p.id}">Editar</button></div>`).join("");
+  const nMiss=products.filter(p=>!knownCost(p.cost)).length;
+  $("#prodAdmin").innerHTML = (nMiss?`<div class="hint" style="margin:8px 0 10px">⚠️ ${nMiss} producto${nMiss===1?"":"s"} sin costo. Tocá Editar y llená el costo para ver la ganancia.</div>`:"") +
+    products.filter(p=>!q || (p.n+" "+p.v).toLowerCase().includes(q)).map(p=>`<div class="prow"><div class="t">${esc(p.n)}<small>${esc(p.v||"")}${p.v?" · ":""}${money(p.p)} · ${knownCost(p.cost)?"costo "+money(p.cost):"sin costo"} · stock ${p.q==null?"?":p.q}</small></div><button class="btn sm" data-pedit="${p.id}">Editar</button></div>`).join("");
 }
 $("#pq").addEventListener("input", renderSet);
 function editProduct(p){
@@ -1010,10 +1166,13 @@ function editProduct(p){
     <label class="lb">Categoría</label><input class="in" id="peC" value="${esc(p?p.c:"")}" list="cats"><datalist id="cats">${[...new Set(products.map(x=>x.c))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
     <div class="row"><div class="flex1"><label class="lb">Precio (₡)</label><input class="in" id="peP" inputmode="numeric" value="${p?p.p:""}"></div>
     <div style="width:130px"><label class="lb">Stock inicial</label><input class="in" id="peQ" inputmode="numeric" value="${p&&p.q!=null?p.q:""}" placeholder="?"></div></div>
+    <label class="lb">Costo unitario (₡)</label><input class="in" id="peCost" inputmode="numeric" value="${p&&knownCost(p.cost)?p.cost:""}" placeholder="Si lo sabés">
+    <div class="hint">Lo que te sale cada unidad. Si lo dejás vacío, esa venta no entra en la ganancia.</div>
     <button class="bigbtn" id="peSave" style="margin-top:16px">Guardar</button>
     ${isNew?"":`<button class="btn bad full" id="peDel">Quitar de la lista</button>`}</div>`);
   $("#peSave").onclick = ()=>{ const n=$("#peN").value.trim(); if(!n){ toast("Escribí el nombre"); return; }
-    const qv=$("#peQ").value.trim(); const d={n, v:$("#peV").value.trim(), c:$("#peC").value.trim()||"Otros", p:num($("#peP").value), q:qv===""?null:num(qv)};
+    const qv=$("#peQ").value.trim(); const cv=$("#peCost").value.trim();
+    const d={n, v:$("#peV").value.trim(), c:$("#peC").value.trim()||"Otros", p:num($("#peP").value), q:qv===""?null:num(qv), cost:cv===""?null:num(cv)};
     if(isNew){ products.push(Object.assign({id:"p"+uid()}, d)); } else Object.assign(p,d);
     products.sort((a,b)=>(a.c||"").localeCompare(b.c||"")); save(K.prods, products); closeSheet(); renderSet(); toast("✅ Producto guardado"); };
   if(!isNew) $("#peDel").onclick = ()=>{ if(!confirm("¿Quitar "+p.n+" de la lista? (Los pedidos viejos no cambian)")) return; products=products.filter(x=>x.id!==p.id); save(K.prods, products); closeSheet(); renderSet(); };
