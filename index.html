@@ -254,9 +254,9 @@ select.in{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 
   <div class="card">
     <label class="sw" style="margin-top:0"><input type="checkbox" id="fApartado"> Este pedido es un apartado</label>
-    <div class="hint">Se reserva con el 20% del valor del producto y queda apartado 15 días.</div>
+    <div class="hint">Se reserva con el 30% del valor del producto y queda apartado 15 días.</div>
     <div id="fApBox">
-      <div class="sumrow"><span>Adelanto sugerido (20%)</span><b id="fApSug">₡0</b></div>
+      <div class="sumrow"><span>Adelanto sugerido (30%)</span><b id="fApSug">₡0</b></div>
       <label class="lb">Fecha del adelanto</label>
       <input class="in" id="fAdelFecha" type="date">
       <label class="lb">Monto del adelanto (₡)</label>
@@ -328,7 +328,7 @@ select.in{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
     <div class="kv"><span>Rastreo</span><b>correos.go.cr/rastreo</b></div>
   </div>
   <button class="btn bad full" id="wipeBtn">Borrar todos los pedidos</button>
-  <p class="hint" style="text-align:center;margin-top:14px">Giftify Pedidos v1.9</p>
+  <p class="hint" style="text-align:center;margin-top:14px">Giftify Pedidos v2.0</p>
 </section>
 </main>
 
@@ -516,7 +516,7 @@ function calc(o){
 const AP_DIAS = 15;
 function round100up(n){ return Math.ceil(Math.max(0,+n||0)/100)*100; }
 function productValue(o){ const c=calc(o); return Math.max(0, c.sub-c.disc); }
-function adelantoSugerido(o){ return round100up(productValue(o)*0.2); }
+function adelantoSugerido(o){ return round100up(productValue(o)*0.3); }
 function pagosOf(o){ return (o && Array.isArray(o.pagos)) ? o.pagos : []; }
 function pagadoTotal(o){ return pagosOf(o).reduce((a,p)=>a+(+p.monto||0),0); }
 function saldo(o){ return Math.max(0, calc(o).total-pagadoTotal(o)); }
@@ -587,7 +587,7 @@ const MSG = {
   entregado(o){ const n=firstName(o.cliente); return `¡Hola${n?" "+n:""}! 🎉 ¿Ya te llegó tu pedido? ¡Gracias por comprar en Giftify! 💙\n\nSi te gustó, nos ayudaría muchísimo una fotito o video con el juguete 📸 o una reseña cortita. Si nos etiquetás en Instagram ${SHOP.ig}, ¡lo compartimos! ✨`; },
   como(o){
     const n=firstName(o.cliente), c=calc(o), sug=adelantoSugerido(o);
-    let t=`¡Hola${n?" "+n:""}! 😊 En Giftify podés apartar tu juguete con un adelanto del 20% del valor del producto.\n\n*Pedido #${o.num}*\n${itemsText(o)}\n\n*Total: ${money(c.total)}*\nAdelanto (20%): *${money(sug)}*\n`;
+    let t=`¡Hola${n?" "+n:""}! 😊 En Giftify podés apartar tu juguete con un adelanto del 30% del valor del producto.\n\n*Pedido #${o.num}*\n${itemsText(o)}\n\n*Total: ${money(c.total)}*\nAdelanto (30%): *${money(sug)}*\n`;
     if(c.total>sug) t += `Saldo: ${money(c.total-sug)}\n`;
     t += `\nCon el adelanto te lo reservamos 15 días. El saldo lo podés ir cancelando con abonos en ese plazo.\n\n${payText(o)}\n\nCuando hagas el adelanto, mandame el comprobante por aquí y lo dejamos apartado 💙`;
     return t;
@@ -595,7 +595,7 @@ const MSG = {
   apartado(o){
     const n=firstName(o.cliente), c=calc(o), pag=pagadoTotal(o), sal=saldo(o), v=venceFecha(o);
     let t=`¡Hola${n?" "+n:""}! 😊 Gracias por tu apartado en Giftify 🎁\n\n*Pedido #${o.num}*\n${itemsText(o)}\n\n*Total: ${money(c.total)}*\n`;
-    t += pag>0 ? `Adelanto recibido: *${money(pag)}*\n` : `Adelanto (20%): *${money(adelantoSugerido(o))}*\n`;
+    t += pag>0 ? `Adelanto recibido: *${money(pag)}*\n` : `Adelanto (30%): *${money(adelantoSugerido(o))}*\n`;
     t += `Saldo pendiente: *${money(pag>0?sal:Math.max(0,c.total-adelantoSugerido(o)))}*\n`;
     t += v ? `\n📅 Tu apartado queda reservado hasta el *${fmtDate(v)}* (15 días).\n\n` : `\n📅 Con el adelanto te lo reservamos 15 días.\n\n`;
     t += payText(o)+`\nCuando hagas un abono, mandame el comprobante por aquí 💙`;
@@ -623,7 +623,7 @@ const WA_OPTS = [
   {k:"entregado", t:"Gracias + reseña", s:"Pedir foto o reseña", for:"Entregado"}
 ];
 const WA_AP_OPTS = [
-  {k:"como", t:"Cómo funciona el apartado", s:"20% de adelanto y 15 días"},
+  {k:"como", t:"Cómo funciona el apartado", s:"30% de adelanto y 15 días"},
   {k:"apartado", t:"Confirmación de apartado", s:"Adelanto, saldo y fecha límite"},
   {k:"recordatorio", t:"Recordatorio de saldo", s:"Saldo pendiente y días que quedan"},
   {k:"completado", t:"Apartado completado", s:"Pago completo, listo para envío"}
